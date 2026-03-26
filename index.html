@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏅 Marathon Tempo-Rechner</title>
+    <style>
+        :root {
+            --primary: #d4380d;
+            --primary-light: #ff7a45;
+            --accent: #faad14;
+            --bg: #f5f5f0;
+            --card: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gradient-start: #d4380d;
+            --gradient-end: #fa8c16;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            padding: 2.5rem 1rem 2rem;
+            text-align: center;
+        }
+
+        .hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .hero p { opacity: 0.92; font-size: 1.05rem; max-width: 640px; margin: 0 auto; }
+
+        .container { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+        }
+
+        .card h2 { font-size: 1.3rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .card h3 { font-size: 1.1rem; margin: 1rem 0 0.5rem; color: var(--primary); }
+
+        .input-group { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1rem; }
+
+        .input-field { flex: 1; min-width: 140px; }
+
+        .input-field label {
+            display: block; font-size: 0.85rem; font-weight: 600;
+            color: var(--text-light); margin-bottom: 0.3rem;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        .input-field input, .input-field select {
+            width: 100%; padding: 0.7rem 1rem; border: 2px solid var(--border);
+            border-radius: 10px; font-size: 1.1rem; font-weight: 600;
+            transition: border-color 0.2s; background: white;
+        }
+
+        .input-field input:focus, .input-field select:focus { outline: none; border-color: var(--primary); }
+
+        .btn {
+            padding: 0.7rem 2rem; border: none; border-radius: 10px;
+            font-size: 1rem; font-weight: 700; cursor: pointer;
+            transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+
+        .btn-primary { background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); color: white; }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(212,56,13,0.4); }
+
+        .btn-secondary { background: var(--bg); color: var(--text); border: 2px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+        .strategy-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+
+        .strategy-tab {
+            flex: 1; min-width: 180px; padding: 1rem; border: 2px solid var(--border);
+            border-radius: 12px; cursor: pointer; transition: all 0.2s;
+            text-align: center; background: white;
+        }
+
+        .strategy-tab:hover { border-color: var(--primary); }
+
+        .strategy-tab.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(212,56,13,0.05), rgba(250,140,22,0.05));
+        }
+
+        .strategy-tab .tab-icon { font-size: 1.5rem; margin-bottom: 0.3rem; }
+        .strategy-tab .tab-title { font-weight: 700; font-size: 0.95rem; }
+        .strategy-tab .tab-desc { font-size: 0.78rem; color: var(--text-light); margin-top: 0.2rem; }
+
+        .result-summary {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem; margin-bottom: 1.5rem;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, rgba(212,56,13,0.06), rgba(250,140,22,0.06));
+            border-radius: 12px; padding: 1rem; text-align: center;
+            border: 1px solid rgba(212,56,13,0.15);
+        }
+
+        .result-box .label { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-light); font-weight: 600; }
+        .result-box .value { font-size: 1.4rem; font-weight: 800; color: var(--primary); margin-top: 0.2rem; }
+        .result-box .unit { font-size: 0.8rem; color: var(--text-light); }
+
+        .table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+
+        thead th {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white; padding: 0.7rem 0.5rem; font-weight: 600;
+            text-align: center; white-space: nowrap; font-size: 0.78rem;
+            text-transform: uppercase; letter-spacing: 0.3px;
+        }
+
+        tbody td { padding: 0.5rem 0.4rem; text-align: center; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        tbody tr:hover { background: rgba(212,56,13,0.04); }
+        tbody tr:nth-child(even) { background: rgba(0,0,0,0.015); }
+        tbody tr:nth-child(even):hover { background: rgba(212,56,13,0.06); }
+
+        .highlight-row { background: rgba(250,173,20,0.12) !important; font-weight: 700; }
+        .wall-row { background: rgba(239,68,68,0.10) !important; }
+        .finish-row { background: rgba(16,185,129,0.12) !important; font-weight: 700; }
+
+        .km-col { font-weight: 700; color: var(--text-light); }
+        .pace-col { color: var(--primary); font-weight: 600; }
+        .time-col { font-weight: 600; }
+
+        .info-box {
+            background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(16,185,129,0.03));
+            border: 1px solid rgba(16,185,129,0.2); border-radius: 12px;
+            padding: 1rem 1.2rem; margin: 1rem 0; font-size: 0.9rem;
+        }
+
+        .info-box.warning {
+            background: linear-gradient(135deg, rgba(245,158,11,0.08), rgba(245,158,11,0.03));
+            border-color: rgba(245,158,11,0.3);
+        }
+
+        .info-box.danger {
+            background: linear-gradient(135deg, rgba(239,68,68,0.08), rgba(239,68,68,0.03));
+            border-color: rgba(239,68,68,0.25);
+        }
+
+        .info-box strong { color: var(--success); }
+        .info-box.warning strong { color: var(--warning); }
+        .info-box.danger strong { color: var(--danger); }
+
+        .strategy-detail {
+            display: none; padding: 1rem; background: var(--bg);
+            border-radius: 10px; margin-top: 1rem; font-size: 0.9rem;
+        }
+
+        .strategy-detail.visible { display: block; }
+        .strategy-detail ul { margin: 0.5rem 0 0.5rem 1.5rem; }
+        .strategy-detail li { margin-bottom: 0.3rem; }
+
+        .custom-inputs { display: none; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
+        .custom-inputs.visible { display: flex; }
+
+        .mode-toggle {
+            display: flex; background: var(--bg); border-radius: 10px;
+            padding: 4px; margin-bottom: 1rem; border: 1px solid var(--border);
+        }
+
+        .mode-btn {
+            flex: 1; padding: 0.6rem 1rem; border: none; border-radius: 8px;
+            font-weight: 600; font-size: 0.9rem; cursor: pointer;
+            background: transparent; transition: all 0.2s; color: var(--text-light);
+        }
+
+        .mode-btn.active { background: white; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+        .print-btn { margin-top: 0.5rem; }
+
+        @media print {
+            .hero { padding: 1rem; }
+            .card { break-inside: avoid; }
+            .btn, .strategy-tabs, .input-group, .mode-toggle, #knowledge-card { display: none !important; }
+        }
+
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 1.5rem; }
+            .result-summary { grid-template-columns: repeat(2, 1fr); }
+            .strategy-tab { min-width: 100%; }
+            table { font-size: 0.78rem; }
+            thead th, tbody td { padding: 0.4rem 0.25rem; }
+        }
+
+        .pace-bar-container { margin: 1rem 0; padding: 0.5rem 0; }
+
+        .pace-bar {
+            display: flex; height: 36px; border-radius: 8px;
+            overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .pace-segment {
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.72rem; font-weight: 700;
+            transition: width 0.5s ease;
+        }
+
+        .pace-bar-labels {
+            display: flex; justify-content: space-between;
+            font-size: 0.75rem; color: var(--text-light); margin-top: 0.3rem;
+        }
+
+        footer { text-align: center; padding: 2rem 1rem; color: var(--text-light); font-size: 0.8rem; }
+
+        .badge {
+            display: inline-block; padding: 0.15rem 0.5rem; border-radius: 6px;
+            font-size: 0.7rem; font-weight: 700; margin-left: 0.3rem;
+        }
+
+        .badge-wall { background: rgba(239,68,68,0.15); color: var(--danger); }
+        .badge-half { background: rgba(26,115,232,0.15); color: #1a73e8; }
+        .badge-finish { background: rgba(16,185,129,0.15); color: var(--success); }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <h1>🏅 Marathon Tempo-Rechner</h1>
+    <p>Plane dein Renntempo über die volle Distanz von 42,195 km – mit Strategien für eine erfolgreiche Renneinteilung</p>
+</div>
+
+<div class="container">
+
+    <!-- INPUT -->
+    <div class="card">
+        <h2>⚙️ Eingabe</h2>
+        <div class="mode-toggle">
+            <button class="mode-btn active" onclick="setMode('time')" id="mode-time">Zielzeit eingeben</button>
+            <button class="mode-btn" onclick="setMode('pace')" id="mode-pace">Pace eingeben</button>
+        </div>
+
+        <div class="input-group" id="input-time">
+            <div class="input-field">
+                <label>Stunden</label>
+                <input type="number" id="hours" min="1" max="8" value="3" step="1">
+            </div>
+            <div class="input-field">
+                <label>Minuten</label>
+                <input type="number" id="minutes" min="0" max="59" value="45" step="1">
+            </div>
+            <div class="input-field">
+                <label>Sekunden</label>
+                <input type="number" id="seconds" min="0" max="59" value="0" step="1">
+            </div>
+        </div>
+
+        <div class="input-group" id="input-pace" style="display:none;">
+            <div class="input-field">
+                <label>Pace (min)</label>
+                <input type="number" id="pace-min" min="2" max="12" value="5" step="1">
+            </div>
+            <div class="input-field">
+                <label>Pace (sek)</label>
+                <input type="number" id="pace-sec" min="0" max="59" value="20" step="1">
+            </div>
+            <div class="input-field">
+                <label>&nbsp;</label>
+                <span style="font-size:0.85rem;color:var(--text-light);">min/km</span>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="calculate()">📊 Berechnen</button>
+        <button class="btn btn-secondary print-btn" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+
+    <!-- STRATEGY -->
+    <div class="card">
+        <h2>🎯 Rennstrategie wählen</h2>
+
+        <div class="strategy-tabs">
+            <div class="strategy-tab active" onclick="setStrategy('even')" id="tab-even">
+                <div class="tab-icon">⚖️</div>
+                <div class="tab-title">Gleichmässig</div>
+                <div class="tab-desc">Konstantes Tempo über 42,195 km</div>
+            </div>
+            <div class="strategy-tab" onclick="setStrategy('negative')" id="tab-negative">
+                <div class="tab-icon">🚀</div>
+                <div class="tab-title">51/49 Negative Split</div>
+                <div class="tab-desc">Schnellere zweite Hälfte</div>
+            </div>
+            <div class="strategy-tab" onclick="setStrategy('progressive')" id="tab-progressive">
+                <div class="tab-icon">📈</div>
+                <div class="tab-title">Progressive</div>
+                <div class="tab-desc">3 Phasen: Aufbau → Tempo → Finish</div>
+            </div>
+            <div class="strategy-tab" onclick="setStrategy('custom')" id="tab-custom">
+                <div class="tab-icon">🎛️</div>
+                <div class="tab-title">Eigene Phasen</div>
+                <div class="tab-desc">4 frei wählbare Abschnitte</div>
+            </div>
+        </div>
+
+        <!-- Strategy Descriptions -->
+        <div class="strategy-detail visible" id="desc-even">
+            <strong>⚖️ Gleichmässige Renneinteilung</strong>
+            <p>Du läufst <strong>vom Start bis km 42,195 exakt das gleiche Tempo</strong>. Die einfachste und sicherste Strategie.</p>
+            <ul>
+                <li><strong>Vorteil:</strong> Maximale Effizienz beim Energieverbrauch. Einfach auf der Uhr zu kontrollieren.</li>
+                <li><strong>Herausforderung:</strong> Ab km 30 fühlt sich das gleiche Tempo deutlich härter an („die Mauer").</li>
+                <li><strong>Ideal für:</strong> Erstmarathonis und erfahrene Läufer, die ihre Pace kennen.</li>
+                <li><strong>Tipp:</strong> Die ersten 5 km bewusst leicht anfühlen lassen – dann bist du richtig!</li>
+            </ul>
+        </div>
+
+        <div class="strategy-detail" id="desc-negative">
+            <strong>🚀 51/49 Negative-Split-Taktik</strong>
+            <p>Die <strong>erste Hälfte (21,1 km) in 51 % der Zielzeit</strong>, die <strong>zweite Hälfte in 49 %</strong>. Die Königsdisziplin der Renneinteilung!</p>
+            <ul>
+                <li><strong>Vorteil:</strong> Du sparst Glykogen in der ersten Hälfte und hast Reserven für die letzten 12 km.</li>
+                <li><strong>Pace-Differenz:</strong> Typisch 5–10 Sek./km zwischen den Hälften.</li>
+                <li><strong>Übergang:</strong> Steigere das Tempo graduell zwischen km 20 und 23.</li>
+                <li><strong>Wichtig:</strong> Erfordert sehr gute Selbsteinschätzung und Disziplin am Start.</li>
+                <li><strong>Fakt:</strong> Die meisten Marathon-Weltrekorde wurden mit Negative Splits gelaufen!</li>
+            </ul>
+        </div>
+
+        <div class="strategy-detail" id="desc-progressive">
+            <strong>📈 Progressive 3-Phasen-Strategie</strong>
+            <p>Der Marathon wird in <strong>drei Abschnitte</strong> aufgeteilt, wobei du das Tempo stufenweise anpasst:</p>
+            <ul>
+                <li><strong>Phase 1 – Aufbau (km 1–14):</strong> 5 Sek./km langsamer als Zielpace → Energie sparen, Rhythmus finden.</li>
+                <li><strong>Phase 2 – Renntempo (km 15–30):</strong> Exakte Zielpace → effizient die Mitte des Rennens bewältigen.</li>
+                <li><strong>Phase 3 – Finish (km 31–42,2):</strong> 5 Sek./km schneller als Zielpace → Endspurt!</li>
+                <li><strong>Ideal für:</strong> Erfahrene Marathonläufer, die die „Mauer" bei km 30 überwinden wollen.</li>
+            </ul>
+        </div>
+
+        <div class="strategy-detail" id="desc-custom">
+            <strong>🎛️ Eigene 4-Phasen-Strategie</strong>
+            <p>Definiere <strong>vier individuelle Pace-Abschnitte à ~10 km</strong>. Volle Flexibilität für deine Taktik.</p>
+            <ul>
+                <li><strong>Phase 1 (km 1–10):</strong> Einstieg – finde deinen Laufrhythmus.</li>
+                <li><strong>Phase 2 (km 11–21):</strong> Halbzeit – halte dein Wohlfühltempo.</li>
+                <li><strong>Phase 3 (km 22–32):</strong> Die „Mauer" – hier zeigt sich dein Training.</li>
+                <li><strong>Phase 4 (km 33–42,2):</strong> Finish – alles geben!</li>
+            </ul>
+        </div>
+
+        <!-- Custom Inputs -->
+        <div class="custom-inputs" id="custom-inputs">
+            <div class="input-field">
+                <label>Phase 1 (km 1-10)</label>
+                <input type="text" id="phase1-pace" placeholder="z.B. 5:25" value="5:25">
+            </div>
+            <div class="input-field">
+                <label>Phase 2 (km 11-21)</label>
+                <input type="text" id="phase2-pace" placeholder="z.B. 5:20" value="5:20">
+            </div>
+            <div class="input-field">
+                <label>Phase 3 (km 22-32)</label>
+                <input type="text" id="phase3-pace" placeholder="z.B. 5:20" value="5:20">
+            </div>
+            <div class="input-field">
+                <label>Phase 4 (km 33-42.2)</label>
+                <input type="text" id="phase4-pace" placeholder="z.B. 5:15" value="5:15">
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="card" id="results-card" style="display:none;">
+        <h2>📊 Ergebnisse</h2>
+        <div class="result-summary" id="result-summary"></div>
+        <div class="pace-bar-container" id="pace-visual"></div>
+        <div class="info-box" id="strategy-tip"></div>
+
+        <h3>📋 Detaillierte Kilometertabelle</h3>
+        <div class="table-wrapper">
+            <table id="result-table">
+                <thead id="table-head"></thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- KNOWLEDGE -->
+    <div class="card" id="knowledge-card">
+        <h2>📚 Marathon-Wissen</h2>
+
+        <h3>🧱 Die „Mauer" bei km 30</h3>
+        <p>Ab Kilometer 28–32 sind die Glykogenspeicher (Kohlenhydrate in Muskeln und Leber) weitgehend erschöpft. Der Körper muss auf Fettverbrennung umschalten – ein langsamerer Prozess. Das fühlt sich an wie „gegen eine Mauer laufen". <strong>Gegenmassnahmen:</strong></p>
+        <ul style="margin:0.5rem 0 1rem 1.5rem;">
+            <li>Nicht zu schnell starten (Glykogen schonen!)</li>
+            <li>Regelmässig Kohlenhydrate zuführen (Gels ab km 5, alle 30–45 min)</li>
+            <li>Die ersten 15 km bewusst als „zu leicht" empfinden</li>
+        </ul>
+
+        <h3>⚡ Verpflegungsstrategie</h3>
+        <div class="info-box">
+            <strong>💡 Faustregel Verpflegung:</strong><br>
+            • <strong>Trinken:</strong> Alle 15–20 Min. kleine Schlucke (150–200 ml)<br>
+            • <strong>Gels/Kohlenhydrate:</strong> Erstes Gel bei km 5, dann alle 6–8 km<br>
+            • <strong>Ziel:</strong> 30–60 g Kohlenhydrate pro Stunde<br>
+            • <strong>Nicht vergessen:</strong> Im Training testen – nichts Neues am Renntag!
+        </div>
+
+        <h3>Die 5 typischen Marathon-Fehler</h3>
+        <div class="info-box warning">
+            <strong>⚠️ Häufige Fehler:</strong>
+            <ol style="margin:0.5rem 0 0 1.5rem;">
+                <li><strong>Zu schnelle erste 10 km</strong> – Das Adrenalin-Problem: 10 Sek./km zu schnell → 5+ Min. verloren am Ende</li>
+                <li><strong>Verpflegung vergessen</strong> – Ab km 25 keine Energie mehr → Einbruch</li>
+                <li><strong>HM-Pace als Marathon-Pace</strong> – Der Marathon ist NICHT 2× Halbmarathon!</li>
+                <li><strong>Kein Wetterplan</strong> – Bei Hitze: 5–10 Sek./km langsamer einplanen</li>
+                <li><strong>Die „Mauer" unterschätzen</strong> – Ohne Strategie für km 30+ endet jeder Marathon im Leiden</li>
+            </ol>
+        </div>
+
+        <h3>🎯 Beliebte Zielzeiten</h3>
+        <div class="info-box">
+            <strong>📊 Typische Ziele und nötige Pace:</strong><br>
+            • <strong>Sub 3:00</strong> → 4:16 min/km – Ambitionierte Läufer<br>
+            • <strong>Sub 3:30</strong> → 4:58 min/km – Fortgeschrittene<br>
+            • <strong>Sub 4:00</strong> → 5:41 min/km – Beliebtes Ziel<br>
+            • <strong>Sub 4:30</strong> → 6:23 min/km – Gutes Ergebnis<br>
+            • <strong>Sub 5:00</strong> → 7:06 min/km – Ankommen ist das Ziel!
+        </div>
+
+        <h3>Pace vs. Herzfrequenz im Marathon</h3>
+        <p>Im Marathon ist die <strong>Herzfrequenz-Kontrolle noch wichtiger</strong> als im Halbmarathon. Laufe die erste Hälfte im <strong>aeroben Bereich (70–80 % HFmax)</strong>. Steigt der Puls über 85 %, wirst du es ab km 30 bitter bereuen. Bei Hitze: Puls statt Pace steuern!</p>
+    </div>
+
+</div>
+
+<footer>
+    🏅 Marathon Tempo-Rechner · Distanz: 42,195 km · Basierend auf bewährten Renneinteilungs-Strategien
+</footer>
+
+<script>
+const MARATHON = 42.195;
+const HALF = 21.0975;
+const STRATEGIES = ['even','negative','progressive','custom'];
+
+let currentMode = 'time';
+let currentStrategy = 'even';
+
+function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('mode-time').classList.toggle('active', mode==='time');
+    document.getElementById('mode-pace').classList.toggle('active', mode==='pace');
+    document.getElementById('input-time').style.display = mode==='time' ? 'flex' : 'none';
+    document.getElementById('input-pace').style.display = mode==='pace' ? 'flex' : 'none';
+}
+
+function setStrategy(s) {
+    currentStrategy = s;
+    STRATEGIES.forEach(st => {
+        document.getElementById('tab-'+st).classList.toggle('active', st===s);
+        document.getElementById('desc-'+st).classList.toggle('visible', st===s);
+    });
+    document.getElementById('custom-inputs').classList.toggle('visible', s==='custom');
+    if (document.getElementById('results-card').style.display!=='none') calculate();
+}
+
+function fmt(sec) {
+    if (isNaN(sec)||sec<0) return '--:--:--';
+    const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=Math.round(sec%60);
+    if (h>0) return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function fmtP(sec) {
+    if (isNaN(sec)||sec<=0) return '--:--';
+    const m=Math.floor(sec/60), s=Math.round(sec%60);
+    return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function parseP(str) {
+    const p=str.trim().split(':');
+    if (p.length!==2) return NaN;
+    return parseInt(p[0])*60+parseInt(p[1]);
+}
+
+function getTotal() {
+    if (currentMode==='time') {
+        return (parseInt(document.getElementById('hours').value)||0)*3600
+             + (parseInt(document.getElementById('minutes').value)||0)*60
+             + (parseInt(document.getElementById('seconds').value)||0);
+    }
+    const ps=(parseInt(document.getElementById('pace-min').value)||0)*60
+            +(parseInt(document.getElementById('pace-sec').value)||0);
+    return ps*MARATHON;
+}
+
+function calculate() {
+    const total=getTotal();
+    if (total<=0||total>8*3600) { alert('Bitte gib eine gültige Zielzeit ein (2:00:00 – 8:00:00).'); return; }
+    const avg=total/MARATHON;
+
+    switch(currentStrategy) {
+        case 'even': calcEven(total,avg); break;
+        case 'negative': calcNeg(total,avg); break;
+        case 'progressive': calcProg(total,avg); break;
+        case 'custom': calcCustom(); break;
+    }
+
+    document.getElementById('results-card').style.display='block';
+    document.getElementById('results-card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function summaryBox(label,value,unit,color) {
+    const c=color?`style="color:${color}"`:'';
+    return `<div class="result-box"><div class="label">${label}</div><div class="value" ${c}>${value}</div>${unit?`<div class="unit">${unit}</div>`:''}</div>`;
+}
+
+function calcEven(total,avg) {
+    const kmh=(MARATHON/(total/3600)).toFixed(1);
+    document.getElementById('result-summary').innerHTML =
+        summaryBox('Zielzeit',fmt(total))+
+        summaryBox('Pace',fmtP(avg),'min/km')+
+        summaryBox('Geschwindigkeit',kmh,'km/h')+
+        summaryBox('Strategie','⚖️ Gleich','Konstantes Tempo');
+
+    document.getElementById('pace-visual').innerHTML = `
+        <div class="pace-bar">
+            <div class="pace-segment" style="width:50%;background:linear-gradient(90deg,#d4380d,#fa8c16)">1. Hälfte: ${fmtP(avg)}</div>
+            <div class="pace-segment" style="width:50%;background:linear-gradient(90deg,#fa8c16,#faad14)">2. Hälfte: ${fmtP(avg)}</div>
+        </div>
+        <div class="pace-bar-labels"><span>Start</span><span>21,1 km (Hälfte)</span><span>42,2 km (Ziel)</span></div>`;
+
+    document.getElementById('strategy-tip').innerHTML = `
+        <strong>💡 Tipp:</strong> Laufe jeden Kilometer in <strong>${fmtP(avg)} min/km</strong>.
+        Kontrolle: km 5 → <strong>${fmt(avg*5)}</strong> | km 10 → <strong>${fmt(avg*10)}</strong> |
+        Halbzeit → <strong>${fmt(avg*HALF)}</strong> | km 30 → <strong>${fmt(avg*30)}</strong>.
+        Wenn sich km 1–10 leicht anfühlen: perfekt!`;
+
+    buildTable(total, ()=>avg);
+}
+
+function calcNeg(total,avg) {
+    const t1=total*0.51, t2=total*0.49;
+    const p1=t1/HALF, p2=t2/(MARATHON-HALF);
+
+    document.getElementById('result-summary').innerHTML =
+        summaryBox('Zielzeit',fmt(total))+
+        summaryBox('∅ Pace',fmtP(avg),'min/km')+
+        summaryBox('1. Hälfte',fmtP(p1),fmt(t1),'#d4380d')+
+        summaryBox('2. Hälfte',fmtP(p2),fmt(t2),'#fa8c16');
+
+    document.getElementById('pace-visual').innerHTML = `
+        <div class="pace-bar">
+            <div class="pace-segment" style="width:51%;background:linear-gradient(90deg,#d4380d,#e8634a)">51% · ${fmtP(p1)} min/km</div>
+            <div class="pace-segment" style="width:49%;background:linear-gradient(90deg,#fa8c16,#fadb14)">49% · ${fmtP(p2)} min/km</div>
+        </div>
+        <div class="pace-bar-labels"><span>Start (langsamer)</span><span>↑ Tempoübergang km 20–23</span><span>Ziel (schneller)</span></div>`;
+
+    document.getElementById('strategy-tip').innerHTML = `
+        <strong>💡 51/49-Tipp:</strong> Erste 20 km in <strong>${fmtP(p1)}</strong>,
+        km 21 in <strong>${fmtP(avg)}</strong> (Übergang),
+        ab km 22 in <strong>${fmtP(p2)} min/km</strong>.
+        Pace-Differenz: <strong>${Math.round(p1-p2)} Sek./km</strong>.
+        Die Disziplin in der ersten Hälfte entscheidet über dein Rennen!`;
+
+    buildTable(total, km => {
+        if (km<=20) return p1;
+        if (km===21) return avg;
+        return p2;
+    });
+}
+
+function calcProg(total,avg) {
+    const p1=avg+5, p2=avg, p3=avg-5;
+    const d3=MARATHON-30;
+    const realTotal=p1*14+p2*16+p3*d3;
+    const scale=total/realTotal;
+    const sp1=p1*scale, sp2=p2*scale, sp3=p3*scale;
+
+    document.getElementById('result-summary').innerHTML =
+        summaryBox('Zielzeit',fmt(total))+
+        summaryBox('∅ Pace',fmtP(avg),'min/km')+
+        summaryBox('Phase 1 (1-14)',fmtP(sp1),fmt(sp1*14),'#3b82f6')+
+        summaryBox('Phase 2 (15-30)',fmtP(sp2),fmt(sp2*16),'#8b5cf6')+
+        summaryBox('Phase 3 (31-42)',fmtP(sp3),fmt(sp3*d3),'#f97316');
+
+    const pct1=(14/MARATHON*100).toFixed(0);
+    const pct2=(16/MARATHON*100).toFixed(0);
+    const pct3=(100-pct1-pct2);
+    document.getElementById('pace-visual').innerHTML = `
+        <div class="pace-bar">
+            <div class="pace-segment" style="width:${pct1}%;background:linear-gradient(90deg,#3b82f6,#60a5fa)">${fmtP(sp1)}</div>
+            <div class="pace-segment" style="width:${pct2}%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)">${fmtP(sp2)}</div>
+            <div class="pace-segment" style="width:${pct3}%;background:linear-gradient(90deg,#f97316,#fb923c)">${fmtP(sp3)}</div>
+        </div>
+        <div class="pace-bar-labels"><span>Aufbau (1-14)</span><span>Renntempo (15-30)</span><span>Finish (31-42)</span></div>`;
+
+    document.getElementById('strategy-tip').innerHTML = `
+        <strong>💡 Progressive Tipp:</strong> Starte mit <strong>${fmtP(sp1)} min/km</strong> (soll sich leicht anfühlen!),
+        wechsle bei km 15 auf <strong>${fmtP(sp2)}</strong> und gib ab km 31 Gas mit <strong>${fmtP(sp3)} min/km</strong>.
+        So hast du genug Reserven, um die „Mauer" bei km 30 zu durchbrechen!`;
+
+    buildTable(total, km => {
+        if (km<=14) return sp1;
+        if (km<=30) return sp2;
+        return sp3;
+    });
+}
+
+function calcCustom() {
+    const p1=parseP(document.getElementById('phase1-pace').value);
+    const p2=parseP(document.getElementById('phase2-pace').value);
+    const p3=parseP(document.getElementById('phase3-pace').value);
+    const p4=parseP(document.getElementById('phase4-pace').value);
+    if ([p1,p2,p3,p4].some(isNaN)) { alert('Bitte gültige Pace-Werte eingeben (M:SS, z.B. 5:20)'); return; }
+
+    const d4=MARATHON-32;
+    const total=p1*10+p2*11+p3*11+p4*d4;
+    const avg=total/MARATHON;
+
+    document.getElementById('result-summary').innerHTML =
+        summaryBox('Berechnete Zielzeit',fmt(total))+
+        summaryBox('∅ Pace',fmtP(avg),'min/km')+
+        summaryBox('Ph.1 (1-10)',fmtP(p1),fmt(p1*10),'#3b82f6')+
+        summaryBox('Ph.2 (11-21)',fmtP(p2),fmt(p2*11),'#8b5cf6')+
+        summaryBox('Ph.3 (22-32)',fmtP(p3),fmt(p3*11),'#f97316')+
+        summaryBox('Ph.4 (33-42)',fmtP(p4),fmt(p4*d4),'#ef4444');
+
+    const pcts=[10,11,11,MARATHON-32].map(d=>(d/MARATHON*100).toFixed(1));
+    document.getElementById('pace-visual').innerHTML = `
+        <div class="pace-bar">
+            <div class="pace-segment" style="width:${pcts[0]}%;background:linear-gradient(90deg,#3b82f6,#60a5fa)">${fmtP(p1)}</div>
+            <div class="pace-segment" style="width:${pcts[1]}%;background:linear-gradient(90deg,#8b5cf6,#a78bfa)">${fmtP(p2)}</div>
+            <div class="pace-segment" style="width:${pcts[2]}%;background:linear-gradient(90deg,#f97316,#fb923c)">${fmtP(p3)}</div>
+            <div class="pace-segment" style="width:${pcts[3]}%;background:linear-gradient(90deg,#ef4444,#f87171)">${fmtP(p4)}</div>
+        </div>
+        <div class="pace-bar-labels"><span>Phase 1</span><span>Phase 2</span><span>Phase 3</span><span>Phase 4</span></div>`;
+
+    document.getElementById('strategy-tip').innerHTML = `
+        <strong>💡 4-Phasen-Plan:</strong> Start mit <strong>${fmtP(p1)}</strong> →
+        ab km 11: <strong>${fmtP(p2)}</strong> →
+        ab km 22: <strong>${fmtP(p3)}</strong> →
+        ab km 33: <strong>${fmtP(p4)} min/km</strong>.
+        Berechnete Gesamtzeit: <strong>${fmt(total)}</strong>.`;
+
+    buildTable(total, km => {
+        if (km<=10) return p1;
+        if (km<=21) return p2;
+        if (km<=32) return p3;
+        return p4;
+    });
+}
+
+function buildTable(total, getPace) {
+    const thead=document.getElementById('table-head');
+    const tbody=document.getElementById('table-body');
+
+    thead.innerHTML=`<tr><th>km</th><th>Pace</th><th>Split</th><th>Durchgang</th><th>Verbleibend</th></tr>`;
+
+    let rows='', cum=0;
+    const checkpoints=[5,10,15,20,21,25,30,35,40,42];
+
+    for (let km=1; km<=43; km++) {
+        let dist, label, isFinal=false;
+        if (km<=42) { dist=1; label=km; }
+        else { dist=MARATHON-42; label='42,195'; isFinal=true; }
+
+        const pace=getPace(km<=42?km:42);
+        const split=pace*dist;
+        cum+=split;
+        const rem=Math.max(0,total-cum);
+
+        let cls='';
+        let badge='';
+        if (isFinal) { cls='finish-row'; badge='<span class="badge badge-finish">🏁 ZIEL</span>'; }
+        else if (km===21) { cls='highlight-row'; badge='<span class="badge badge-half">HÄLFTE</span>'; }
+        else if (km>=28&&km<=32) { cls='wall-row'; if(km===30) badge='<span class="badge badge-wall">🧱 MAUER</span>'; }
+        else if (checkpoints.includes(km)) { cls='highlight-row'; }
+
+        rows+=`<tr class="${cls}">
+            <td class="km-col">${label}${badge}</td>
+            <td class="pace-col">${fmtP(pace)}</td>
+            <td>${fmt(split)}</td>
+            <td class="time-col">${fmt(cum)}</td>
+            <td style="color:var(--text-light)">${isFinal?'🏅 Finish!':fmt(rem)}</td>
+        </tr>`;
+
+        if (isFinal) break;
+    }
+
+    tbody.innerHTML=rows;
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Enter') calculate(); });
+window.addEventListener('load', ()=>calculate());
+</script>
+
+</body>
+</html>
